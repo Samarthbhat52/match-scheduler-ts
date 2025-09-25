@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2024", "dom"],
+    "target": "ES2024",
+    "module": "CommonJS",
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "esModuleInterop": true,
+    "skipLibCheck": true
+    // "verbatimModuleSyntax": true,
+    // "moduleDetection": true,
+    // "noUncheckedIndexedAccess": true
+  }
+}
