@@ -20,4 +20,4 @@ export const TOURNAMENT_DAYS: TournamentDay[] = [
 export const MATCH_DURATION_MS = 45 * 60 * 1000;
 export const MIN_PLAYER_BREAK_MS = 30 * 60 * 1000;
 export const COURT_PREP_TIME_MS = 15 * 60 * 1000;
-export const STAGE_BREAK_MS = 30 * 60 * 1000;
+export const STAGE_REST_MS = 30 * 60 * 1000;

@@ -1,13 +1,13 @@
 import { runScheduler } from "./scheduler";
 import { printScheduleSummary } from "./reporting";
-import { initialMatches, courts, players, teams, tracks } from "./generate";
+import { stages, courts, players, teams, tracks } from "./generate";
 
 function main() {
   const { success, scheduledMatches } = runScheduler(
-    initialMatches,
+    stages,
     courts,
     players,
-    teams,
+    teams
   );
 
   // Print the summary

@@ -29,6 +29,7 @@ export class Match {
   constructor(
     public id: number,
     public trackId: number,
+    public stage: number,
     public team1Id: number | null,
     public team2Id: number | null,
     public estimatedDuration: number,

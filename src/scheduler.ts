@@ -12,16 +12,18 @@ import {
   TOURNAMENT_DAYS,
   COURT_PREP_TIME_MS,
   MIN_PLAYER_BREAK_MS,
+  STAGE_REST_MS,
 } from "./config";
 import { insertSorted } from "./utils";
 
 function findBestSlot(
   match: Match,
   courts: Court[],
-  context: SchedulingContext
+  context: SchedulingContext,
+  stageEarliestStart: Date
 ): { startTime: Date; courtId: number } | null {
   const potentialStartTimes = new Set<number>([
-    match.earliestStartTime.getTime(),
+    Math.max(match.earliestStartTime.getTime(), stageEarliestStart.getTime()),
   ]);
 
   // Add all the start times each player can potentially start at.
@@ -33,7 +35,7 @@ function findBestSlot(
     });
   }
 
-  // Add all the start times each cournt can potentially accomadate.
+  // Add all the start times each court can potentially accommodate.
   for (const court of courts) {
     court.schedule.forEach(([, busyEnd]) => {
       potentialStartTimes.add(busyEnd.getTime() + COURT_PREP_TIME_MS);
@@ -56,8 +58,8 @@ function findBestSlot(
 
   for (const timeMs of sortedTimes) {
     const startTime = new Date(timeMs);
-    // If the start time is before the match's earliest start, no point checking, just continue to the next time slot.
     if (startTime < match.earliestStartTime) continue;
+    if (startTime < stageEarliestStart) continue;
 
     const endTime = new Date(startTime.getTime() + match.estimatedDuration);
 
@@ -75,55 +77,75 @@ function findBestSlot(
 }
 
 export function runScheduler(
-  initialMatches: Match[],
+  stages: Map<number, Match[]>,
   courts: Court[],
   players: Map<number, Player>,
   teams: Map<number, Team>
 ): { success: boolean; scheduledMatches: Match[] } {
-  const priorityQueue = new MinPriorityQueue<Match>(
-    (m) => m.priority[0] * 1000 + m.priority[1]
-  );
-  initialMatches.forEach((match) => priorityQueue.enqueue(match));
-
   const scheduledMatches: Match[] = [];
   const context: SchedulingContext = { players, teams };
 
-  while (!priorityQueue.isEmpty()) {
-    const currentMatch = priorityQueue.dequeue();
+  let stageEarliestStart = new Date(0);
 
-    if (!currentMatch.team1Id || !currentMatch.team2Id) {
-      scheduledMatches.push(currentMatch); // Keep unschedulable matches
-      continue;
-    }
+  for (const stage of stages.keys()) {
+    console.log(`Scheduling Stage ${stage}...`);
+    const matches = stages.get(stage)!;
 
-    const slot = findBestSlot(currentMatch, courts, context);
+    // Priority queue for stage
+    const priorityQueue = new MinPriorityQueue<Match>(
+      (m) => m.priority[0] * 1000 + m.priority[1]
+    );
+    matches.forEach((m) => priorityQueue.enqueue(m));
 
-    if (slot) {
-      const { startTime, courtId } = slot;
-      const endTime = new Date(
-        startTime.getTime() + currentMatch.estimatedDuration
+    let stageLastFinish = stageEarliestStart;
+
+    while (!priorityQueue.isEmpty()) {
+      const currentMatch = priorityQueue.dequeue();
+
+      const slot = findBestSlot(
+        currentMatch,
+        courts,
+        context,
+        stageEarliestStart
       );
 
-      currentMatch.scheduledStartTime = startTime;
-      currentMatch.assignedCourtId = courtId;
+      if (slot) {
+        const { startTime, courtId } = slot;
+        const endTime = new Date(
+          startTime.getTime() + currentMatch.estimatedDuration
+        );
 
-      const court = courts.find((c) => c.id === courtId)!;
-      insertSorted(court.schedule, [startTime, endTime]);
+        currentMatch.scheduledStartTime = startTime;
+        currentMatch.assignedCourtId = courtId;
 
-      const playerIds = currentMatch.getPlayerIds(teams);
-      playerIds.forEach((id) => {
-        const player = players.get(id)!;
-        insertSorted(player.schedule, [startTime, endTime]);
-      });
-      scheduledMatches.push(currentMatch);
-    } else {
-      console.error(`!!! FAILED to schedule Match ID: ${currentMatch.id}`);
-      const remaining = priorityQueue.toArray();
-      return {
-        success: false,
-        scheduledMatches: [...scheduledMatches, currentMatch, ...remaining],
-      };
+        const court = courts.find((c) => c.id === courtId)!;
+        insertSorted(court.schedule, [startTime, endTime]);
+
+        const playerIds = currentMatch.getPlayerIds(teams);
+        playerIds.forEach((id) => {
+          const player = players.get(id)!;
+          insertSorted(player.schedule, [startTime, endTime]);
+        });
+
+        scheduledMatches.push(currentMatch);
+
+        // Track last finish time for rest period
+        if (endTime > stageLastFinish) {
+          stageLastFinish = endTime;
+        }
+      } else {
+        console.error(
+          `!!! FAILED to schedule Match ID: ${currentMatch.id} (Stage ${stage})`
+        );
+        const remaining = priorityQueue.toArray();
+        return {
+          success: false,
+          scheduledMatches: [...scheduledMatches, currentMatch, ...remaining],
+        };
+      }
     }
+
+    stageEarliestStart = new Date(stageLastFinish.getTime() + STAGE_REST_MS);
   }
 
   console.log(`Successfully scheduled ${scheduledMatches.length} matches.`);

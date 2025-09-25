@@ -54,6 +54,9 @@ export class PlayerAvailabilityConstraint implements Constraint {
     endTime: Date,
     context: SchedulingContext
   ): boolean {
+    if (!match.team1Id || !match.team2Id) {
+      return true;
+    }
     const playerBusyStart = new Date(startTime.getTime() - MIN_PLAYER_BREAK_MS);
     const playerBusyEnd = new Date(endTime.getTime() + MIN_PLAYER_BREAK_MS);
 

@@ -62,23 +62,96 @@ const tournamentStartTime = new Date("2025-09-20T09:00:00");
 
 // --- Group A Matches ---
 const groupAMatches: Match[] = [
-  new Match(1, 1, 101, 102, MATCH_DURATION_MS, tournamentStartTime),
-  new Match(2, 1, 101, 103, MATCH_DURATION_MS, tournamentStartTime),
-  new Match(3, 1, 102, 103, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(1, 1, 1, 101, 102, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(2, 1, 1, 101, 103, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(3, 1, 1, 102, 103, MATCH_DURATION_MS, tournamentStartTime),
 ];
 
 // --- Group B Matches ---
 const groupBMatches: Match[] = [
-  new Match(4, 1, 104, 105, MATCH_DURATION_MS, tournamentStartTime),
-  new Match(5, 1, 104, 106, MATCH_DURATION_MS, tournamentStartTime),
-  new Match(6, 1, 105, 106, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(4, 1, 1, 104, 105, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(5, 1, 1, 104, 106, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(6, 1, 1, 105, 106, MATCH_DURATION_MS, tournamentStartTime),
 ];
 
+const rr_final: Match[] = [
+  new Match(7, 1, 2, null, null, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(8, 1, 2, null, null, MATCH_DURATION_MS, tournamentStartTime),
+];
 // Quarterfinals
-const qf1 = new Match(7, 2, 201, 202, MATCH_DURATION_MS, tournamentStartTime);
-const qf2 = new Match(8, 2, 203, 204, MATCH_DURATION_MS, tournamentStartTime);
-const qf3 = new Match(9, 2, 205, 206, MATCH_DURATION_MS, tournamentStartTime);
-const qf4 = new Match(10, 2, 207, 208, MATCH_DURATION_MS, tournamentStartTime);
+const qf1 = new Match(
+  9,
+  2,
+  1,
+  201,
+  202,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+const qf2 = new Match(
+  10,
+  2,
+  1,
+  203,
+  204,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+const qf3 = new Match(
+  11,
+  2,
+  1,
+  205,
+  206,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+const qf4 = new Match(
+  12,
+  2,
+  1,
+  207,
+  208,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+
+// Semifinals
+const sf1 = new Match(
+  13,
+  2,
+  2,
+  null,
+  null,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+const sf2 = new Match(
+  14,
+  2,
+  2,
+  null,
+  null,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+
+// Final
+const final = new Match(
+  15,
+  2,
+  3,
+  null,
+  null,
+  MATCH_DURATION_MS,
+  tournamentStartTime
+);
+
+export const stages = new Map<number, Match[]>([
+  [1, [...groupAMatches, ...groupBMatches, qf1, qf2, qf3, qf4]],
+  [2, [...rr_final, sf1, sf2]],
+  [3, [final]],
+]);
 
 export const initialMatches: Match[] = [
   ...groupAMatches,
@@ -87,4 +160,7 @@ export const initialMatches: Match[] = [
   qf2,
   qf3,
   qf4,
+  sf1,
+  sf2,
+  final,
 ];
