@@ -2,13 +2,28 @@ import type { Court, Player, Team } from "./models";
 import { Match } from "./models";
 import { MATCH_DURATION_MS } from "./config";
 
-// --- EXPANDED: 32 players for a 16-team tournament ---
-export const players = new Map<number, Player>(
-  Array.from({ length: 32 }, (_, i) => [
-    i + 1,
-    { id: i + 1, name: `Player ${i + 1}`, schedule: [] },
-  ]),
-);
+export const players = new Map<number, Player>([
+  [1, { id: 1, name: "Alice", schedule: [] }],
+  [2, { id: 2, name: "Bob", schedule: [] }],
+  [3, { id: 3, name: "Charlie", schedule: [] }],
+  [4, { id: 4, name: "David", schedule: [] }],
+  [5, { id: 5, name: "Eve", schedule: [] }],
+  [6, { id: 6, name: "Frank", schedule: [] }],
+  [7, { id: 7, name: "Grace", schedule: [] }],
+  [8, { id: 8, name: "Henry", schedule: [] }],
+  [9, { id: 9, name: "Ivy", schedule: [] }],
+  [10, { id: 10, name: "Jack", schedule: [] }],
+  [11, { id: 11, name: "Kate", schedule: [] }],
+  [12, { id: 12, name: "Liam", schedule: [] }],
+  [13, { id: 13, name: "Mona", schedule: [] }],
+  [14, { id: 14, name: "Noah", schedule: [] }],
+  [15, { id: 15, name: "Olivia", schedule: [] }],
+  [16, { id: 16, name: "Paul", schedule: [] }],
+  [17, { id: 17, name: "Quinn", schedule: [] }],
+  [18, { id: 18, name: "Ruth", schedule: [] }],
+  [19, { id: 19, name: "Sam", schedule: [] }],
+  [20, { id: 20, name: "Tina", schedule: [] }],
+]);
 
 export const courts: Court[] = [
   { id: 1, name: "Court 1", schedule: [] },
@@ -18,161 +33,58 @@ export const courts: Court[] = [
 
 export const tracks = new Map([
   [1, { name: "Round Robin" }],
-  [2, { name: "Knockout" }],
+  [2, { name: "Doubles Knockout" }],
 ]);
 
-// --- EXPANDED: 16 teams for the knockout tournament ---
-export const teams = new Map<number, Team>(
-  Array.from({ length: 16 }, (_, i) => [
-    i + 1,
-    { id: i + 1, player1Id: 2 * i + 1, player2Id: 2 * i + 2 },
-  ]),
-);
+export const teams = new Map<number, Team>([
+  // Group A teams
+  [101, { id: 101, player1Id: 1, player2Id: 2 }], // Alice + Bob
+  [102, { id: 102, player1Id: 3, player2Id: 4 }], // Charlie + David
+  [103, { id: 103, player1Id: 5, player2Id: 6 }], // Eve + Frank
+
+  // Group B teams
+  [104, { id: 104, player1Id: 7, player2Id: 8 }], // Grace + Henry
+  [105, { id: 105, player1Id: 9, player2Id: 10 }], // Ivy + Jack
+  [106, { id: 106, player1Id: 11, player2Id: 12 }], // Kate + Liam
+
+  // ---- Track 2 (8 Teams, Knockout) stays same as earlier ----
+  [201, { id: 201, player1Id: 13, player2Id: 14 }],
+  [202, { id: 202, player1Id: 15, player2Id: 16 }],
+  [203, { id: 203, player1Id: 17, player2Id: 18 }],
+  [204, { id: 204, player1Id: 19, player2Id: 20 }],
+  [205, { id: 205, player1Id: 1, player2Id: 9 }], // Overlaps for Alice
+  [206, { id: 206, player1Id: 2, player2Id: 10 }], // Overlaps for Bob
+  [207, { id: 207, player1Id: 3, player2Id: 5 }],
+  [208, { id: 208, player1Id: 4, player2Id: 6 }],
+]);
 
 const tournamentStartTime = new Date("2025-09-20T09:00:00");
 
-// --- STAGE 1: Round of 16 (8 matches) ---
-const r16_1 = new Match(1, 2, 1, 1, 2, MATCH_DURATION_MS, tournamentStartTime);
-const r16_2 = new Match(2, 2, 1, 3, 4, MATCH_DURATION_MS, tournamentStartTime);
-const r16_3 = new Match(3, 2, 1, 5, 6, MATCH_DURATION_MS, tournamentStartTime);
-const r16_4 = new Match(4, 2, 1, 7, 8, MATCH_DURATION_MS, tournamentStartTime);
-const r16_5 = new Match(5, 2, 1, 9, 10, MATCH_DURATION_MS, tournamentStartTime);
-const r16_6 = new Match(
-  6,
-  2,
-  1,
-  11,
-  12,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-);
-const r16_7 = new Match(
-  7,
-  2,
-  1,
-  13,
-  14,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-);
-const r16_8 = new Match(
-  8,
-  2,
-  1,
-  15,
-  16,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-);
+// --- Group A Matches ---
+const groupAMatches: Match[] = [
+  new Match(1, 1, 101, 102, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(2, 1, 101, 103, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(3, 1, 102, 103, MATCH_DURATION_MS, tournamentStartTime),
+];
 
-// --- STAGE 2: Quarter-Finals (4 matches, teams are TBD) ---
-const qf1 = new Match(
-  9,
-  2,
-  2,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([1, 2]),
-);
-const qf2 = new Match(
-  10,
-  2,
-  2,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([3, 4]),
-);
-const qf3 = new Match(
-  11,
-  2,
-  2,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([5, 6]),
-);
-const qf4 = new Match(
-  12,
-  2,
-  2,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([7, 8]),
-);
+// --- Group B Matches ---
+const groupBMatches: Match[] = [
+  new Match(4, 1, 104, 105, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(5, 1, 104, 106, MATCH_DURATION_MS, tournamentStartTime),
+  new Match(6, 1, 105, 106, MATCH_DURATION_MS, tournamentStartTime),
+];
 
-// --- STAGE 3: Semi-Finals (2 matches, teams are TBD) ---
-const sf1 = new Match(
-  13,
-  2,
-  3,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([9, 10]),
-);
-const sf2 = new Match(
-  14,
-  2,
-  3,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([11, 12]),
-);
-
-// --- STAGE 4: Final (1 match, teams are TBD) ---
-const final = new Match(
-  15,
-  2,
-  4,
-  null,
-  null,
-  MATCH_DURATION_MS,
-  tournamentStartTime,
-  new Set([13, 14]),
-);
-
-// Link dependencies
-r16_1.dependentMatchId = 9;
-r16_2.dependentMatchId = 9;
-r16_3.dependentMatchId = 10;
-r16_4.dependentMatchId = 10;
-r16_5.dependentMatchId = 11;
-r16_6.dependentMatchId = 11;
-r16_7.dependentMatchId = 12;
-r16_8.dependentMatchId = 12;
-
-qf1.dependentMatchId = 13;
-qf2.dependentMatchId = 13;
-qf3.dependentMatchId = 14;
-qf4.dependentMatchId = 14;
-
-sf1.dependentMatchId = 15;
-sf2.dependentMatchId = 15;
+// Quarterfinals
+const qf1 = new Match(7, 2, 201, 202, MATCH_DURATION_MS, tournamentStartTime);
+const qf2 = new Match(8, 2, 203, 204, MATCH_DURATION_MS, tournamentStartTime);
+const qf3 = new Match(9, 2, 205, 206, MATCH_DURATION_MS, tournamentStartTime);
+const qf4 = new Match(10, 2, 207, 208, MATCH_DURATION_MS, tournamentStartTime);
 
 export const initialMatches: Match[] = [
-  r16_1,
-  r16_2,
-  r16_3,
-  r16_4,
-  r16_5,
-  r16_6,
-  r16_7,
-  r16_8,
+  ...groupAMatches,
+  ...groupBMatches,
   qf1,
   qf2,
   qf3,
   qf4,
-  sf1,
-  sf2,
-  final,
 ];
