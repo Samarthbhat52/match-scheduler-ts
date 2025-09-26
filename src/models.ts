@@ -13,8 +13,8 @@ export interface Player {
 
 export interface Team {
   id: number;
-  player1Id: number;
-  player2Id: number;
+  player1: Player;
+  player2: Player;
 }
 
 export interface Court {
@@ -24,35 +24,48 @@ export interface Court {
 }
 
 export class Match {
-  public priority: [number, number];
+  public priority: number;
 
   constructor(
     public id: number,
     public trackId: number,
     public stage: number,
-    public team1Id: number | null,
-    public team2Id: number | null,
+    public team1: Team | null,
+    public team2: Team | null,
     public estimatedDuration: number,
-    public earliestStartTime: Date,
-    public prerequisiteMatchIds: Set<number> = new Set(),
-    public dependentMatchId: number | null = null,
     public scheduledStartTime: Date | null = null,
-    public assignedCourtId: number | null = null
+    public assignedCourtId: Court | null = null
   ) {
-    this.priority = [
-      this.earliestStartTime.getTime(),
-      -(this.estimatedDuration / 1000),
-    ];
+    this.priority = -(this.estimatedDuration / 1000);
   }
 
-  getPlayerIds(teams: Map<number, Team>): number[] {
-    if (!this.team1Id || !this.team2Id) {
+  getPlayers(): Player[] {
+    if (!this.team1 || !this.team2) {
       return [];
     }
-    const team1 = teams.get(this.team1Id);
-    const team2 = teams.get(this.team2Id);
-    if (!team1 || !team2) return [];
 
-    return [team1.player1Id, team1.player2Id, team2.player1Id, team2.player2Id];
+    return [
+      this.team1.player1,
+      this.team1.player1,
+      this.team2.player1,
+      this.team2.player2,
+    ];
   }
 }
+
+// type matchType = {
+//   id: number;
+//   trackId: number;
+//   stage: number;
+//   team1Id: number;
+//   team2Id: number;
+// };
+
+// type stage = {
+//   id: number;
+//   matches: matchType[];
+// };
+
+// export interface Config {
+//   matches: stage[];
+// }

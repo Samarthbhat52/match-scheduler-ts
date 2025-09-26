@@ -13,8 +13,7 @@ export interface Constraint {
     match: Match,
     court: Court,
     startTime: Date,
-    endTime: Date,
-    context: SchedulingContext
+    endTime: Date
   ): boolean;
 }
 
@@ -47,22 +46,15 @@ export class CourtAvailabilityConstraint implements Constraint {
 }
 
 export class PlayerAvailabilityConstraint implements Constraint {
-  isSatisfied(
-    match: Match,
-    _c: any,
-    startTime: Date,
-    endTime: Date,
-    context: SchedulingContext
-  ): boolean {
-    if (!match.team1Id || !match.team2Id) {
+  isSatisfied(match: Match, _c: any, startTime: Date, endTime: Date): boolean {
+    if (!match.team1 || !match.team2) {
       return true;
     }
     const playerBusyStart = new Date(startTime.getTime() - MIN_PLAYER_BREAK_MS);
     const playerBusyEnd = new Date(endTime.getTime() + MIN_PLAYER_BREAK_MS);
 
-    const playerIds = match.getPlayerIds(context.teams);
-    for (const playerId of playerIds) {
-      const player = context.players.get(playerId);
+    const players = match.getPlayers();
+    for (const player of players) {
       if (
         player &&
         !isSlotFree(player.schedule, playerBusyStart, playerBusyEnd)
