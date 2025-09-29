@@ -1,10 +1,10 @@
-import { runScheduler } from "./scheduler";
-import { initializeFromConfig } from "./config";
-import { schedulerConfig } from "./generate";
+import { runScheduler } from "./core/scheduler";
+import { initializeFromDTO } from "./config";
 import { printScheduleSummary } from "./reporting";
+import { mockSchedulerData } from "./mock";
 
 function main() {
-  const ctx = initializeFromConfig(schedulerConfig);
+  const ctx = initializeFromDTO(mockSchedulerData);
   const { scheduled, unscheduled } = runScheduler(ctx);
   const tracks = new Map([
     [1, { name: "MS 1" }],

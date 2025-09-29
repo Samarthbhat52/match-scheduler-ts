@@ -1,5 +1,4 @@
-import type { Court } from "./models";
-import { Match } from "./models";
+import { type Court, Match } from "../core/models";
 
 type TrackInfo = { name: string }; // Simplified for this example
 
@@ -14,14 +13,12 @@ export function printScheduleSummary(
 
   const courtMap = new Map(courts.map((c) => [c.id, c.name]));
 
-  // ✅ Group by stage
   const stages = new Map<number, Match[]>();
   for (const match of matches) {
     if (!stages.has(match.stage)) stages.set(match.stage, []);
     stages.get(match.stage)!.push(match);
   }
 
-  // ✅ Print sorted stage by stage
   const sortedStageNumbers = [...stages.keys()].sort((a, b) => a - b);
 
   for (const stage of sortedStageNumbers) {
@@ -59,7 +56,12 @@ export function printScheduleSummary(
         const start = match.scheduledStartTime;
         const end = new Date(start.getTime() + match.estimatedDuration);
 
-        dateStr = start.toISOString().split("T")[0];
+        const isoStart = start.toISOString().split("T")[0];
+        if (!isoStart) {
+          console.error("Provide proper start date");
+          return;
+        }
+        dateStr = isoStart;
         const timeOpts: Intl.DateTimeFormatOptions = {
           hour: "numeric",
           minute: "2-digit",

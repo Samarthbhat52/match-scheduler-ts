@@ -1,4 +1,4 @@
-import type { SchedulerConfigDTO, TeamDTO, PlayerDTO } from "./config.types";
+import type { SchedulerConfigDTO, TeamDTO, PlayerDTO } from "./config";
 
 // --- Raw Data Preserved from Original File ---
 
@@ -206,7 +206,7 @@ const getTeamDto = (id: number | null): TeamDTO | null => {
   };
 };
 
-export const schedulerConfig: SchedulerConfigDTO = {
+export const mockSchedulerData: SchedulerConfigDTO = {
   courts: courtsData,
   matches: allMatchesRawData.map((match) => ({
     id: match.id,

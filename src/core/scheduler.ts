@@ -6,7 +6,7 @@ import {
   CourtAvailabilityConstraint,
   PlayerAvailabilityConstraint,
 } from "./constraints";
-import { insertSorted } from "./utils";
+import { insertSorted } from "../utils";
 
 function collectCandidateStartTimes(
   match: Match,
@@ -121,7 +121,7 @@ export function runScheduler(ctx: SchedulerContext) {
     let lastFinishForStage = stageEarliestStart;
 
     while (!queue.isEmpty()) {
-      const match = queue.dequeue();
+      const match = queue.dequeue()!;
       const slot = findBestSlot(match, ctx, stageEarliestStart);
 
       if (slot) {

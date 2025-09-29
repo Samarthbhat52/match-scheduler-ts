@@ -1,6 +1,10 @@
 import type { TeamDTO, SchedulerConfigDTO } from "./config.types";
-import type { Constraints, TournamentDay, SchedulerContext } from "./models";
-import { type ScheduleSlot, type Court, Match } from "./models";
+import type {
+  Constraints,
+  TournamentDay,
+  SchedulerContext,
+} from "../core/models";
+import { type ScheduleSlot, type Court, Match } from "../core/models";
 
 function createTeam(team?: TeamDTO | null) {
   if (!team) return null;
@@ -20,9 +24,7 @@ function createTeam(team?: TeamDTO | null) {
   };
 }
 
-export function initializeFromConfig(
-  config: SchedulerConfigDTO
-): SchedulerContext {
+export function initializeFromDTO(config: SchedulerConfigDTO) {
   const tournamentDays: TournamentDay[] =
     config.constraints.TOURNAMENT_DAYS.map((d) => ({
       startTime: new Date(d.startTime),
@@ -68,5 +70,5 @@ export function initializeFromConfig(
     courts,
     stages,
     constraints,
-  };
+  } as SchedulerContext;
 }

@@ -1,6 +1,6 @@
 import type { Court, Player, SchedulerContext, Team } from "./models";
 import { Match } from "./models";
-import { isSlotFree } from "./utils";
+import { isSlotFree } from "../utils";
 
 export interface SchedulingContext {
   players: Map<number, Player>;
