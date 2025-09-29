@@ -1,6 +1,5 @@
-import type { Court, Player, Team } from "./models";
+import type { Court, Player, SchedulerContext, Team } from "./models";
 import { Match } from "./models";
-import { TOURNAMENT_DAYS, MIN_PLAYER_BREAK_MS } from "./config";
 import { isSlotFree } from "./utils";
 
 export interface SchedulingContext {
@@ -13,13 +12,20 @@ export interface Constraint {
     match: Match,
     court: Court,
     startTime: Date,
-    endTime: Date
+    endTime: Date,
+    context: SchedulerContext["constraints"]
   ): boolean;
 }
 
 export class TournamentHoursConstraint implements Constraint {
-  isSatisfied(_m: any, _c: any, startTime: Date, endTime: Date): boolean {
-    for (const day of TOURNAMENT_DAYS) {
+  isSatisfied(
+    _m: any,
+    _c: any,
+    startTime: Date,
+    endTime: Date,
+    ctx: SchedulerContext["constraints"]
+  ): boolean {
+    for (const day of ctx.TOURNAMENT_DAYS) {
       const startMs = startTime.getTime();
       const endMs = endTime.getTime();
 
@@ -46,12 +52,20 @@ export class CourtAvailabilityConstraint implements Constraint {
 }
 
 export class PlayerAvailabilityConstraint implements Constraint {
-  isSatisfied(match: Match, _c: any, startTime: Date, endTime: Date): boolean {
+  isSatisfied(
+    match: Match,
+    _c: any,
+    startTime: Date,
+    endTime: Date,
+    ctx: SchedulerContext["constraints"]
+  ): boolean {
     if (!match.team1 || !match.team2) {
       return true;
     }
-    const playerBusyStart = new Date(startTime.getTime() - MIN_PLAYER_BREAK_MS);
-    const playerBusyEnd = new Date(endTime.getTime() + MIN_PLAYER_BREAK_MS);
+    const playerBusyStart = new Date(
+      startTime.getTime() - ctx.MIN_PLAYER_BREAK_MS
+    );
+    const playerBusyEnd = new Date(endTime.getTime() + ctx.MIN_PLAYER_BREAK_MS);
 
     const players = match.getPlayers();
     for (const player of players) {

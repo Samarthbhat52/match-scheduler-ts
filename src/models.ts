@@ -1,3 +1,11 @@
+export type ScheduleSlot = [Date, Date];
+
+export type SchedulerContext = {
+  stages: Map<number, Match[]>;
+  courts: Court[];
+  constraints: Constraints;
+};
+
 export interface TournamentDay {
   startTime: Date;
   endTime: Date;
@@ -5,10 +13,18 @@ export interface TournamentDay {
   breakEndTime: Date;
 }
 
+export interface Constraints {
+  TOURNAMENT_DAYS: TournamentDay[];
+  MATCH_DURATION_MS: number;
+  MIN_PLAYER_BREAK_MS: number;
+  COURT_PREP_TIME_MS: number;
+  STAGE_REST_MS: number;
+}
+
 export interface Player {
   id: number;
   name: string;
-  schedule: [Date, Date][]; // Array of [startTime, endTime] tuples
+  schedule: ScheduleSlot[];
 }
 
 export interface Team {
@@ -20,7 +36,7 @@ export interface Team {
 export interface Court {
   id: number;
   name: string;
-  schedule: [Date, Date][];
+  schedule: ScheduleSlot[];
 }
 
 export class Match {
@@ -52,20 +68,3 @@ export class Match {
     ];
   }
 }
-
-// type matchType = {
-//   id: number;
-//   trackId: number;
-//   stage: number;
-//   team1Id: number;
-//   team2Id: number;
-// };
-
-// type stage = {
-//   id: number;
-//   matches: matchType[];
-// };
-
-// export interface Config {
-//   matches: stage[];
-// }

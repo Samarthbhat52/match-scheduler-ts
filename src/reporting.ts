@@ -1,14 +1,12 @@
-import type { Player, Court } from "./models";
+import type { Court } from "./models";
 import { Match } from "./models";
 
 type TrackInfo = { name: string }; // Simplified for this example
 
 export function printScheduleSummary(
   matches: Match[],
-  players: Map<number, Player>,
   courts: Court[],
-  tracks: Map<number, TrackInfo>,
-  teams: Map<number, any> // Using 'any' for simplicity, could be typed
+  tracks: Map<number, TrackInfo>
 ): void {
   console.log("\n" + "=".repeat(80));
   console.log(" ".repeat(28) + "TOURNAMENT SCHEDULE SUMMARY");
@@ -46,13 +44,11 @@ export function printScheduleSummary(
         tracks.get(match.trackId)?.name.padEnd(18) ?? "N/A".padEnd(18);
 
       let teamsStr = "TBD vs TBD";
-      if (match.team1Id && match.team2Id) {
-        const t1 = teams.get(match.team1Id);
-        const t2 = teams.get(match.team2Id);
-        const p1 = players.get(t1.player1Id)!.name;
-        const p2 = players.get(t1.player2Id)!.name;
-        const p3 = players.get(t2.player1Id)!.name;
-        const p4 = players.get(t2.player2Id)!.name;
+      if (match.team1 && match.team2) {
+        const p1 = match.team1.player1.name;
+        const p2 = match.team1.player2.name;
+        const p3 = match.team2.player1.name;
+        const p4 = match.team2.player2.name;
         teamsStr = `${p1}/${p2} vs ${p3}/${p4}`;
       }
 
@@ -62,6 +58,7 @@ export function printScheduleSummary(
       if (match.scheduledStartTime && match.assignedCourtId) {
         const start = match.scheduledStartTime;
         const end = new Date(start.getTime() + match.estimatedDuration);
+
         dateStr = start.toISOString().split("T")[0];
         const timeOpts: Intl.DateTimeFormatOptions = {
           hour: "numeric",
@@ -72,7 +69,7 @@ export function printScheduleSummary(
           "en-US",
           timeOpts
         )} - ${end.toLocaleTimeString("en-US", timeOpts)}`;
-        courtStr = courtMap.get(match.assignedCourtId) ?? "N/A";
+        courtStr = courtMap.get(match.assignedCourtId.id) ?? "N/A";
       }
 
       console.log(
