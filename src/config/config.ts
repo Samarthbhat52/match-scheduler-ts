@@ -1,30 +1,15 @@
-import type { TeamDTO, SchedulerConfigDTO } from "./config.types";
+import type { TeamDTO, SchedulerConfigDTO, PlayerDTO } from "./config.types";
 import type {
   Constraints,
   TournamentDay,
   SchedulerContext,
 } from "../core/models";
-import { type ScheduleSlot, type Court, Match } from "../core/models";
+import type { ScheduleSlot, Court, Player, Team } from "../core/models";
+import { Match } from "../core/models";
 
-function createTeam(team?: TeamDTO | null) {
-  if (!team) return null;
-
-  return {
-    id: team.id,
-    player1: {
-      id: team.player1.id,
-      name: team.player1.name,
-      schedule: [] as ScheduleSlot[],
-    },
-    player2: {
-      id: team.player2.id,
-      name: team.player2.name,
-      schedule: [] as ScheduleSlot[],
-    },
-  };
-}
-
-export function initializeFromDTO(config: SchedulerConfigDTO) {
+export function initializeFromDTO(
+  config: SchedulerConfigDTO
+): SchedulerContext {
   const tournamentDays: TournamentDay[] =
     config.constraints.TOURNAMENT_DAYS.map((d) => ({
       startTime: new Date(d.startTime),
@@ -38,14 +23,49 @@ export function initializeFromDTO(config: SchedulerConfigDTO) {
     schedule: [] as ScheduleSlot[],
   }));
 
+  const players = new Map<number, Player>();
+  const teams = new Map<number, Team>();
+
+  const getOrCreatePlayer = (playerDto: PlayerDTO): Player => {
+    if (players.has(playerDto.id)) {
+      return players.get(playerDto.id)!;
+    }
+    const newPlayer: Player = {
+      id: playerDto.id,
+      name: playerDto.name,
+      schedule: [] as ScheduleSlot[],
+    };
+    players.set(playerDto.id, newPlayer);
+    return newPlayer;
+  };
+
+  const getOrCreateTeam = (teamDto: TeamDTO | null): Team | null => {
+    if (!teamDto) return null;
+
+    if (teams.has(teamDto.id)) {
+      return teams.get(teamDto.id)!;
+    }
+
+    const player1 = getOrCreatePlayer(teamDto.player1);
+    const player2 = getOrCreatePlayer(teamDto.player2);
+
+    const newTeam: Team = {
+      id: teamDto.id,
+      player1,
+      player2,
+    };
+    teams.set(teamDto.id, newTeam);
+    return newTeam;
+  };
+
   const matches: Match[] = config.matches.map(
     (m) =>
       new Match(
         m.id,
         m.trackId,
         m.stage,
-        createTeam(m.team1),
-        createTeam(m.team2),
+        getOrCreateTeam(m.team1),
+        getOrCreateTeam(m.team2),
         m.estimatedDuration
       )
   );
@@ -70,5 +90,5 @@ export function initializeFromDTO(config: SchedulerConfigDTO) {
     courts,
     stages,
     constraints,
-  } as SchedulerContext;
+  };
 }
