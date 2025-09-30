@@ -62,7 +62,7 @@ export class Match {
 
     return [
       this.team1.player1,
-      this.team1.player1,
+      this.team1.player2,
       this.team2.player1,
       this.team2.player2,
     ];

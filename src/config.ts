@@ -1,24 +1,13 @@
-import type { TeamDTO, SchedulerConfigDTO } from "./config.types";
-import type { Constraints, TournamentDay, SchedulerContext } from "./models";
-import { type ScheduleSlot, type Court, Match } from "./models";
-
-function createTeam(team?: TeamDTO | null) {
-  if (!team) return null;
-
-  return {
-    id: team.id,
-    player1: {
-      id: team.player1.id,
-      name: team.player1.name,
-      schedule: [] as ScheduleSlot[],
-    },
-    player2: {
-      id: team.player2.id,
-      name: team.player2.name,
-      schedule: [] as ScheduleSlot[],
-    },
-  };
-}
+import type { TeamDTO, SchedulerConfigDTO, PlayerDTO } from "./config.types";
+import type {
+  Constraints,
+  TournamentDay,
+  SchedulerContext,
+  Player,
+  Team,
+  Court,
+} from "./models";
+import { Match } from "./models";
 
 export function initializeFromConfig(
   config: SchedulerConfigDTO
@@ -33,8 +22,43 @@ export function initializeFromConfig(
 
   const courts: Court[] = config.courts.map((c) => ({
     ...c,
-    schedule: [] as ScheduleSlot[],
+    schedule: [],
   }));
+
+  const players = new Map<number, Player>();
+  const teams = new Map<number, Team>();
+
+  const getOrCreatePlayer = (playerDto: PlayerDTO): Player => {
+    if (players.has(playerDto.id)) {
+      return players.get(playerDto.id)!;
+    }
+    const newPlayer: Player = {
+      id: playerDto.id,
+      name: playerDto.name,
+      schedule: [],
+    };
+    players.set(playerDto.id, newPlayer);
+    return newPlayer;
+  };
+
+  const getOrCreateTeam = (teamDto: TeamDTO | null): Team | null => {
+    if (!teamDto) return null;
+
+    if (teams.has(teamDto.id)) {
+      return teams.get(teamDto.id)!;
+    }
+
+    const player1 = getOrCreatePlayer(teamDto.player1);
+    const player2 = getOrCreatePlayer(teamDto.player2);
+
+    const newTeam: Team = {
+      id: teamDto.id,
+      player1,
+      player2,
+    };
+    teams.set(teamDto.id, newTeam);
+    return newTeam;
+  };
 
   const matches: Match[] = config.matches.map(
     (m) =>
@@ -42,8 +66,8 @@ export function initializeFromConfig(
         m.id,
         m.trackId,
         m.stage,
-        createTeam(m.team1),
-        createTeam(m.team2),
+        getOrCreateTeam(m.team1),
+        getOrCreateTeam(m.team2),
         m.estimatedDuration
       )
   );
