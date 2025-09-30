@@ -6,6 +6,7 @@ import type {
   Player,
   Constraints,
   ScheduleSlot,
+  TournamentBreak,
 } from "../core/models";
 import type { SchedulerConfigDTO, PlayerDTO, TeamDTO } from "./config.types";
 import { Match } from "../core/models";
@@ -17,8 +18,13 @@ export function initializeFromDTO(
     config.constraints.TOURNAMENT_DAYS.map((d) => ({
       startTime: new Date(d.startTime),
       endTime: new Date(d.endTime),
-      breakStartTime: new Date(d.breakStartTime),
-      breakEndTime: new Date(d.breakEndTime),
+      breakTimes: d.breakTimes.map(
+        (t) =>
+          ({
+            startTime: new Date(t.startTime),
+            endTime: new Date(t.endTime),
+          } as TournamentBreak)
+      ),
     }));
 
   const courts: Court[] = config.courts.map((c) => ({

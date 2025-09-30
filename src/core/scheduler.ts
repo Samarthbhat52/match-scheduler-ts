@@ -31,9 +31,11 @@ function collectCandidateStartTimes(
   }
 
   // Tournament days
-  for (const { startTime, breakEndTime } of constraints.TOURNAMENT_DAYS) {
+  for (const { startTime, breakTimes } of constraints.TOURNAMENT_DAYS) {
     candidates.add(startTime.getTime());
-    candidates.add(breakEndTime.getTime());
+    for (const { endTime } of breakTimes) {
+      candidates.add(endTime.getTime());
+    }
   }
 
   return Array.from(candidates).sort((a, b) => a - b);

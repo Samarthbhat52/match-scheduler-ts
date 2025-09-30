@@ -1,8 +1,12 @@
+export interface TournamentBreakDTO {
+  startTime: string;
+  endTime: string;
+}
+
 export interface TournamentDayDTO {
   startTime: string;
   endTime: string;
-  breakStartTime: string;
-  breakEndTime: string;
+  breakTimes: TournamentBreakDTO[];
 }
 
 export interface PlayerDTO {

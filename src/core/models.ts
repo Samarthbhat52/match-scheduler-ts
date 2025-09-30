@@ -6,11 +6,15 @@ export type SchedulerContext = {
   constraints: Constraints;
 };
 
+export interface TournamentBreak {
+  startTime: Date;
+  endTime: Date;
+}
+
 export interface TournamentDay {
   startTime: Date;
   endTime: Date;
-  breakStartTime: Date;
-  breakEndTime: Date;
+  breakTimes: TournamentBreak[];
 }
 
 export interface Constraints {

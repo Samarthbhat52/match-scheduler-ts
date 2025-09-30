@@ -25,22 +25,26 @@ export class TournamentHoursConstraint implements Constraint {
     endTime: Date,
     ctx: SchedulerContext["constraints"]
   ): boolean {
-    for (const day of ctx.TOURNAMENT_DAYS) {
-      const startMs = startTime.getTime();
-      const endMs = endTime.getTime();
+    const startMs = startTime.getTime();
+    const endMs = endTime.getTime();
 
-      if (
-        startMs >= day.startTime.getTime() &&
-        endMs <= day.endTime.getTime()
-      ) {
-        if (
-          endMs <= day.breakStartTime.getTime() ||
-          startMs >= day.breakEndTime.getTime()
-        ) {
-          return true;
+    for (const day of ctx.TOURNAMENT_DAYS) {
+      const dayStart = day.startTime.getTime();
+      const dayEnd = day.endTime.getTime();
+
+      if (startMs >= dayStart && endMs <= dayEnd) {
+        for (const breakTime of day.breakTimes) {
+          const breakStart = breakTime.startTime.getTime();
+          const breakEnd = breakTime.endTime.getTime();
+
+          if (startMs < breakEnd && endMs > breakStart) {
+            return false;
+          }
         }
+        return true;
       }
     }
+
     return false;
   }
 }

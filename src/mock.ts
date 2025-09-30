@@ -221,8 +221,12 @@ export const mockSchedulerData: SchedulerConfigDTO = {
       {
         startTime: "2025-09-20T09:00:00",
         endTime: "2025-09-20T18:00:00",
-        breakStartTime: "2025-09-20T12:00:00",
-        breakEndTime: "2025-09-20T13:00:00",
+        breakTimes: [
+          {
+            startTime: "2025-09-20T12:00:00",
+            endTime: "2025-09-20T13:00:00",
+          },
+        ],
       },
     ],
     MATCH_DURATION_MS: MATCH_DURATION_MS,
