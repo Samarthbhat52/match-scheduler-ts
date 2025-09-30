@@ -10,7 +10,7 @@ import type {
 import type { SchedulerConfigDTO, PlayerDTO, TeamDTO } from "./config.types";
 import { Match } from "../core/models";
 
-export function initializeFromConfig(
+export function initializeFromDTO(
   config: SchedulerConfigDTO
 ): SchedulerContext {
   const tournamentDays: TournamentDay[] =
