@@ -5,15 +5,11 @@ import { mockSchedulerData } from "./mock";
 
 function main() {
   const ctx = initializeFromDTO(mockSchedulerData);
-  const { scheduled, unscheduled } = runScheduler(ctx);
-  const tracks = new Map([
-    [1, { name: "MS 1" }],
-    [2, { name: "MS 2" }],
-  ]);
+  const { scheduled } = runScheduler(ctx);
 
   // Print the summary
   console.log("\nFinal generated schedule:");
-  printScheduleSummary(scheduled, ctx.courts, tracks);
+  printScheduleSummary(scheduled, ctx.courts, ctx.tracks);
 }
 
 main();

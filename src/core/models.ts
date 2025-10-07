@@ -3,6 +3,7 @@ export type ScheduleSlot = [Date, Date];
 export type SchedulerContext = {
   stages: Map<number, Match[]>;
   courts: Court[];
+  tracks: Track[];
   constraints: Constraints;
 };
 
@@ -43,6 +44,11 @@ export interface Court {
   schedule: ScheduleSlot[];
 }
 
+export interface Track {
+  id: number;
+  name: string;
+}
+
 export class Match {
   public priority: number;
 
@@ -54,7 +60,7 @@ export class Match {
     public team2: Team | null,
     public estimatedDuration: number,
     public scheduledStartTime: Date | null = null,
-    public assignedCourtId: Court | null = null
+    public assignedCourtId: Court | null = null,
   ) {
     this.priority = -(this.estimatedDuration / 1000);
   }

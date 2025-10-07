@@ -1,18 +1,20 @@
-import { type Court, Match } from "../core/models";
-
-type TrackInfo = { name: string }; // Simplified for this example
+import type { Court, Track } from "../core/models";
+import { Match } from "../core/models";
 
 export function printScheduleSummary(
   matches: Match[],
   courts: Court[],
-  tracks: Map<number, TrackInfo>
+  tracks: Track[],
 ): void {
   console.log("\n" + "=".repeat(80));
   console.log(" ".repeat(28) + "TOURNAMENT SCHEDULE SUMMARY");
   console.log("=".repeat(80));
 
+  // Build lookup maps
   const courtMap = new Map(courts.map((c) => [c.id, c.name]));
+  const trackMap = new Map(tracks.map((t) => [t.id, t.name]));
 
+  // Group matches by stage
   const stages = new Map<number, Match[]>();
   for (const match of matches) {
     if (!stages.has(match.stage)) stages.set(match.stage, []);
@@ -38,7 +40,7 @@ export function printScheduleSummary(
 
     for (const match of stageMatches) {
       const trackName =
-        tracks.get(match.trackId)?.name.padEnd(18) ?? "N/A".padEnd(18);
+        trackMap.get(match.trackId)?.padEnd(18) ?? "N/A".padEnd(18);
 
       let teamsStr = "TBD vs TBD";
       if (match.team1 && match.team2) {
@@ -57,10 +59,6 @@ export function printScheduleSummary(
         const end = new Date(start.getTime() + match.estimatedDuration);
 
         const isoStart = start.toISOString().split("T")[0];
-        if (!isoStart) {
-          console.error("Provide proper start date");
-          return;
-        }
         dateStr = isoStart;
         const timeOpts: Intl.DateTimeFormatOptions = {
           hour: "numeric",
@@ -69,17 +67,17 @@ export function printScheduleSummary(
         };
         timeStr = `${start.toLocaleTimeString(
           "en-US",
-          timeOpts
+          timeOpts,
         )} - ${end.toLocaleTimeString("en-US", timeOpts)}`;
         courtStr = courtMap.get(match.assignedCourtId.id) ?? "N/A";
       }
 
       console.log(
         `${String(match.id).padEnd(4)} | ${trackName} | ${teamsStr.padEnd(
-          37
+          37,
         )} | ${dateStr.padEnd(12)} | ${timeStr.padEnd(20)} | ${courtStr.padEnd(
-          12
-        )}`
+          12,
+        )}`,
       );
     }
 

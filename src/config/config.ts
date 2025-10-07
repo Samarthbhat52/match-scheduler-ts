@@ -7,29 +7,37 @@ import type {
   Constraints,
   ScheduleSlot,
   TournamentBreak,
+  Track,
 } from "../core/models";
 import type { SchedulerConfigDTO, PlayerDTO, TeamDTO } from "./config.types";
 import { Match } from "../core/models";
 
 export function initializeFromDTO(
-  config: SchedulerConfigDTO
+  config: SchedulerConfigDTO,
 ): SchedulerContext {
   const tournamentDays: TournamentDay[] =
     config.constraints.TOURNAMENT_DAYS.map((d) => ({
       startTime: new Date(d.startTime),
       endTime: new Date(d.endTime),
-      breakTimes: d.breakTimes.map(
-        (t) =>
-          ({
-            startTime: new Date(t.startTime),
-            endTime: new Date(t.endTime),
-          } as TournamentBreak)
-      ),
+      breakTimes: d.unavailableSlots
+        ? d.unavailableSlots.map(
+            (t) =>
+              ({
+                startTime: new Date(t.startTime),
+                endTime: new Date(t.endTime),
+              }) as TournamentBreak,
+          )
+        : [],
     }));
 
   const courts: Court[] = config.courts.map((c) => ({
     ...c,
-    schedule: [] as ScheduleSlot[],
+    schedule: c.unavailableSlots
+      ? c.unavailableSlots.map((t) => [
+          new Date(t.startTime),
+          new Date(t.endTime),
+        ])
+      : ([] as ScheduleSlot[]),
   }));
 
   const players = new Map<number, Player>();
@@ -42,7 +50,12 @@ export function initializeFromDTO(
     const newPlayer: Player = {
       id: playerDto.id,
       name: playerDto.name,
-      schedule: [] as ScheduleSlot[],
+      schedule: playerDto.unavailableSlots
+        ? playerDto.unavailableSlots.map((t) => [
+            new Date(t.startTime),
+            new Date(t.endTime),
+          ])
+        : ([] as ScheduleSlot[]),
     };
     players.set(playerDto.id, newPlayer);
     return newPlayer;
@@ -75,8 +88,8 @@ export function initializeFromDTO(
         m.stage,
         getOrCreateTeam(m.team1),
         getOrCreateTeam(m.team2),
-        m.estimatedDuration
-      )
+        m.estimatedDuration,
+      ),
   );
 
   const stages = new Map<number, Match[]>();
@@ -86,6 +99,11 @@ export function initializeFromDTO(
     }
     stages.get(match.stage)!.push(match);
   }
+
+  const tracks = config.tracks.map((t) => ({
+    id: t.id,
+    name: t.name,
+  })) as Track[];
 
   const constraints: Constraints = {
     MATCH_DURATION_MS: config.constraints.MATCH_DURATION_MS,
@@ -98,6 +116,7 @@ export function initializeFromDTO(
   return {
     courts,
     stages,
+    tracks,
     constraints,
   };
 }

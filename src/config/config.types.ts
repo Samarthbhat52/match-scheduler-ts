@@ -1,4 +1,4 @@
-export interface TournamentBreakDTO {
+export interface unavailableSlotsDTO {
   startTime: string;
   endTime: string;
 }
@@ -6,12 +6,13 @@ export interface TournamentBreakDTO {
 export interface TournamentDayDTO {
   startTime: string;
   endTime: string;
-  breakTimes: TournamentBreakDTO[];
+  unavailableSlots?: unavailableSlotsDTO[];
 }
 
 export interface PlayerDTO {
   id: number;
   name: string;
+  unavailableSlots?: unavailableSlotsDTO[];
 }
 
 export interface TeamDTO {
@@ -21,6 +22,12 @@ export interface TeamDTO {
 }
 
 export interface CourtDTO {
+  id: number;
+  name: string;
+  unavailableSlots?: unavailableSlotsDTO[];
+}
+
+export interface TrackDTO {
   id: number;
   name: string;
 }
@@ -37,6 +44,7 @@ export interface MatchDTO {
 export interface SchedulerConfigDTO {
   courts: CourtDTO[];
   matches: MatchDTO[];
+  tracks: TrackDTO[];
   constraints: {
     TOURNAMENT_DAYS: TournamentDayDTO[];
     MATCH_DURATION_MS: number;

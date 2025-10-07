@@ -1,237 +1,153 @@
-import type { SchedulerConfigDTO, TeamDTO, PlayerDTO } from "./config";
+import type { SchedulerConfigDTO, PlayerDTO, TeamDTO } from "./config";
 
-// --- Raw Data Preserved from Original File ---
+// --- PLAYERS (16 total) ---
+const players: PlayerDTO[] = [
+  { id: 1, name: "Alice" },
+  { id: 2, name: "Bob" },
+  { id: 3, name: "Charlie" },
+  { id: 4, name: "David" },
+  { id: 5, name: "Eve" },
+  { id: 6, name: "Frank" },
+  { id: 7, name: "Grace" },
+  { id: 8, name: "Hank" },
+  { id: 9, name: "Ivy" },
+  { id: 10, name: "Jack" },
+  { id: 11, name: "Kate" },
+  { id: 12, name: "Liam" },
+  { id: 13, name: "Mona" },
+  { id: 14, name: "Noah" },
+  { id: 15, name: "Olivia" },
+  { id: 16, name: "Paul" },
+];
 
-const playersData = new Map<number, { id: number; name: string }>([
-  [1, { id: 1, name: "Alice" }],
-  [2, { id: 2, name: "Bob" }],
-  [3, { id: 3, name: "Charlie" }],
-  [4, { id: 4, name: "David" }],
-  [5, { id: 5, name: "Eve" }],
-  [6, { id: 6, name: "Frank" }],
-  [7, { id: 7, name: "Grace" }],
-  [8, { id: 8, name: "Henry" }],
-  [9, { id: 9, name: "Ivy" }],
-  [10, { id: 10, name: "Jack" }],
-  [11, { id: 11, name: "Kate" }],
-  [12, { id: 12, name: "Liam" }],
-  [13, { id: 13, name: "Mona" }],
-  [14, { id: 14, name: "Noah" }],
-  [15, { id: 15, name: "Olivia" }],
-  [16, { id: 16, name: "Paul" }],
-  [17, { id: 17, name: "Quinn" }],
-  [18, { id: 18, name: "Ruth" }],
-  [19, { id: 19, name: "Sam" }],
-  [20, { id: 20, name: "Tina" }],
-]);
+// --- TEAMS (no overlap, 8 total) ---
+const teams: TeamDTO[] = [
+  { id: 101, player1: players[0], player2: players[1] }, // Alice + Bob
+  { id: 102, player1: players[2], player2: players[3] }, // Charlie + David
+  { id: 103, player1: players[4], player2: players[5] }, // Eve + Frank
+  { id: 104, player1: players[6], player2: players[7] }, // Grace + Hank
+  { id: 201, player1: players[8], player2: players[9] }, // Ivy + Jack
+  { id: 202, player1: players[10], player2: players[11] }, // Kate + Liam
+  { id: 203, player1: players[12], player2: players[13] }, // Mona + Noah
+  { id: 204, player1: players[14], player2: players[15] }, // Olivia + Paul
+];
 
-const teamsData = new Map<
-  number,
-  { id: number; player1Id: number; player2Id: number }
->([
-  // Group A teams
-  [101, { id: 101, player1Id: 1, player2Id: 2 }], // Alice + Bob
-  [102, { id: 102, player1Id: 3, player2Id: 4 }], // Charlie + David
-  [103, { id: 103, player1Id: 5, player2Id: 6 }], // Eve + Frank
-
-  // Group B teams
-  [104, { id: 104, player1Id: 7, player2Id: 8 }], // Grace + Henry
-  [105, { id: 105, player1Id: 9, player2Id: 10 }], // Ivy + Jack
-  [106, { id: 106, player1Id: 11, player2Id: 12 }], // Kate + Liam
-
-  // ---- Track 2 (8 Teams, Knockout) ----
-  [201, { id: 201, player1Id: 13, player2Id: 14 }],
-  [202, { id: 202, player1Id: 15, player2Id: 16 }],
-  [203, { id: 203, player1Id: 17, player2Id: 18 }],
-  [204, { id: 204, player1Id: 19, player2Id: 20 }],
-  [205, { id: 205, player1Id: 1, player2Id: 9 }],
-  [206, { id: 206, player1Id: 2, player2Id: 10 }],
-  [207, { id: 207, player1Id: 3, player2Id: 5 }],
-  [208, { id: 208, player1Id: 4, player2Id: 6 }],
-]);
-
-const courtsData = [
+// --- COURTS ---
+const courts = [
   { id: 1, name: "Court 1" },
   { id: 2, name: "Court 2" },
   { id: 3, name: "Court 3" },
 ];
 
+// --- TRACKS ---
+const tracks = [
+  { id: 1, name: "track 1" },
+  { id: 2, name: "track 2" },
+];
+
+// --- MATCHES ---
 const MATCH_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
-const allMatchesRawData = [
-  // --- Group A Matches ---
+/**
+ * ROUND ROBIN GENERATION:
+ * For N teams in round robin → total matches = N * (N - 1) / 2
+ * For 4 teams, matches = 6.
+ */
+const roundRobinTeams = [teams[0], teams[1], teams[2], teams[3]];
+const roundRobinMatches = (() => {
+  const matches = [];
+  let matchId = 1;
+  for (let i = 0; i < roundRobinTeams.length; i++) {
+    for (let j = i + 1; j < roundRobinTeams.length; j++) {
+      matches.push({
+        id: matchId++,
+        trackId: 1,
+        stage: 1,
+        team1: roundRobinTeams[i],
+        team2: roundRobinTeams[j],
+        estimatedDuration: MATCH_DURATION_MS,
+      });
+    }
+  }
+  return matches;
+})();
+
+// --- Knockout Matches (Track 2) ---
+const knockoutMatches = [
+  // Quarterfinals (4 matches)
   {
-    id: 1,
-    trackId: 1,
-    stage: 1,
-    team1Id: 101,
-    team2Id: 102,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 2,
-    trackId: 1,
-    stage: 1,
-    team1Id: 101,
-    team2Id: 103,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 3,
-    trackId: 1,
-    stage: 1,
-    team1Id: 102,
-    team2Id: 103,
-    duration: MATCH_DURATION_MS,
-  },
-  // --- Group B Matches ---
-  {
-    id: 4,
-    trackId: 1,
-    stage: 1,
-    team1Id: 104,
-    team2Id: 105,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 5,
-    trackId: 1,
-    stage: 1,
-    team1Id: 104,
-    team2Id: 106,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 6,
-    trackId: 1,
-    stage: 1,
-    team1Id: 105,
-    team2Id: 106,
-    duration: MATCH_DURATION_MS,
-  },
-  // --- Round Robin Finals ---
-  {
-    id: 7,
-    trackId: 1,
-    stage: 2,
-    team1Id: null,
-    team2Id: null,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 8,
-    trackId: 1,
-    stage: 2,
-    team1Id: null,
-    team2Id: null,
-    duration: MATCH_DURATION_MS,
-  },
-  // --- Knockout Quarterfinals ---
-  {
-    id: 9,
+    id: 100,
     trackId: 2,
     stage: 1,
-    team1Id: 201,
-    team2Id: 202,
-    duration: MATCH_DURATION_MS,
+    team1: teams[4],
+    team2: teams[5],
+    estimatedDuration: MATCH_DURATION_MS,
   },
   {
-    id: 10,
+    id: 101,
     trackId: 2,
     stage: 1,
-    team1Id: 203,
-    team2Id: 204,
-    duration: MATCH_DURATION_MS,
+    team1: teams[6],
+    team2: teams[7],
+    estimatedDuration: MATCH_DURATION_MS,
   },
+  // Semifinals (2 matches - placeholders)
   {
-    id: 11,
-    trackId: 2,
-    stage: 1,
-    team1Id: 205,
-    team2Id: 206,
-    duration: MATCH_DURATION_MS,
-  },
-  {
-    id: 12,
-    trackId: 2,
-    stage: 1,
-    team1Id: 207,
-    team2Id: 208,
-    duration: MATCH_DURATION_MS,
-  },
-  // --- Knockout Semifinals ---
-  {
-    id: 13,
+    id: 102,
     trackId: 2,
     stage: 2,
-    team1Id: null,
-    team2Id: null,
-    duration: MATCH_DURATION_MS,
+    team1: null,
+    team2: null,
+    estimatedDuration: MATCH_DURATION_MS,
   },
   {
-    id: 14,
+    id: 103,
     trackId: 2,
     stage: 2,
-    team1Id: null,
-    team2Id: null,
-    duration: MATCH_DURATION_MS,
+    team1: null,
+    team2: null,
+    estimatedDuration: MATCH_DURATION_MS,
   },
-  // --- Knockout Final ---
+  // Final (placeholder)
   {
-    id: 15,
+    id: 104,
     trackId: 2,
     stage: 3,
-    team1Id: null,
-    team2Id: null,
-    duration: MATCH_DURATION_MS,
+    team1: null,
+    team2: null,
+    estimatedDuration: MATCH_DURATION_MS,
   },
 ];
 
-// --- DTO Transformation ---
+// --- FINAL MATCH COLLECTION ---
+const matches = [...roundRobinMatches, ...knockoutMatches];
 
-const getPlayerDto = (id: number): PlayerDTO => {
-  const player = playersData.get(id);
-  if (!player) throw new Error(`Player with id ${id} not found`);
-  return { id: player.id, name: player.name };
-};
-
-const getTeamDto = (id: number | null): TeamDTO | null => {
-  if (id === null) return null;
-  const team = teamsData.get(id);
-  if (!team) throw new Error(`Team with id ${id} not found`);
-  return {
-    id: team.id,
-    player1: getPlayerDto(team.player1Id),
-    player2: getPlayerDto(team.player2Id),
-  };
-};
-
+// --- FINAL MOCK CONFIG ---
 export const mockSchedulerData: SchedulerConfigDTO = {
-  courts: courtsData,
-  matches: allMatchesRawData.map((match) => ({
-    id: match.id,
-    trackId: match.trackId,
-    stage: match.stage,
-    team1: getTeamDto(match.team1Id),
-    team2: getTeamDto(match.team2Id),
-    estimatedDuration: match.duration,
-  })),
+  courts,
+  matches,
+  tracks,
   constraints: {
     TOURNAMENT_DAYS: [
       {
         startTime: "2025-09-20T09:00:00",
         endTime: "2025-09-20T18:00:00",
-        breakTimes: [
+        unavailableSlots: [
           {
             startTime: "2025-09-20T12:00:00",
             endTime: "2025-09-20T13:00:00",
           },
         ],
       },
+      {
+        startTime: "2025-09-21T09:00:00",
+        endTime: "2025-09-21T17:00:00",
+        unavailableSlots: [],
+      },
     ],
-    MATCH_DURATION_MS: MATCH_DURATION_MS,
-    MIN_PLAYER_BREAK_MS: 30 * 60 * 1000, // 15 minutes
-    COURT_PREP_TIME_MS: 15 * 60 * 1000, // 5 minutes
-    STAGE_REST_MS: 30 * 60 * 1000, // 1 hour
+    MATCH_DURATION_MS,
+    MIN_PLAYER_BREAK_MS: 30 * 60 * 1000,
+    COURT_PREP_TIME_MS: 15 * 60 * 1000,
+    STAGE_REST_MS: 30 * 60 * 1000,
   },
 };

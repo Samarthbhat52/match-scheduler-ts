@@ -13,7 +13,7 @@ export interface Constraint {
     court: Court,
     startTime: Date,
     endTime: Date,
-    context: SchedulerContext["constraints"]
+    context: SchedulerContext["constraints"],
   ): boolean;
 }
 
@@ -23,7 +23,7 @@ export class TournamentHoursConstraint implements Constraint {
     _c: any,
     startTime: Date,
     endTime: Date,
-    ctx: SchedulerContext["constraints"]
+    ctx: SchedulerContext["constraints"],
   ): boolean {
     const startMs = startTime.getTime();
     const endMs = endTime.getTime();
@@ -61,13 +61,13 @@ export class PlayerAvailabilityConstraint implements Constraint {
     _c: any,
     startTime: Date,
     endTime: Date,
-    ctx: SchedulerContext["constraints"]
+    ctx: SchedulerContext["constraints"],
   ): boolean {
     if (!match.team1 || !match.team2) {
       return true;
     }
     const playerBusyStart = new Date(
-      startTime.getTime() - ctx.MIN_PLAYER_BREAK_MS
+      startTime.getTime() - ctx.MIN_PLAYER_BREAK_MS,
     );
     const playerBusyEnd = new Date(endTime.getTime() + ctx.MIN_PLAYER_BREAK_MS);
 
