@@ -18,7 +18,7 @@ export interface PlayerDTO {
 export interface TeamDTO {
   id: number;
   player1: PlayerDTO;
-  player2: PlayerDTO;
+  player2?: PlayerDTO;
 }
 
 export interface CourtDTO {

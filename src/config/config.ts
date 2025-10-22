@@ -13,7 +13,7 @@ import type { SchedulerConfigDTO, PlayerDTO, TeamDTO } from "./config.types";
 import { Match } from "../core/models";
 
 export function initializeFromDTO(
-  config: SchedulerConfigDTO,
+  config: SchedulerConfigDTO
 ): SchedulerContext {
   const tournamentDays: TournamentDay[] =
     config.constraints.TOURNAMENT_DAYS.map((d) => ({
@@ -25,7 +25,7 @@ export function initializeFromDTO(
               ({
                 startTime: new Date(t.startTime),
                 endTime: new Date(t.endTime),
-              }) as TournamentBreak,
+              } as TournamentBreak)
           )
         : [],
     }));
@@ -69,7 +69,9 @@ export function initializeFromDTO(
     }
 
     const player1 = getOrCreatePlayer(teamDto.player1);
-    const player2 = getOrCreatePlayer(teamDto.player2);
+    const player2 = teamDto.player2
+      ? getOrCreatePlayer(teamDto.player2)
+      : undefined;
 
     const newTeam: Team = {
       id: teamDto.id,
@@ -88,8 +90,8 @@ export function initializeFromDTO(
         m.stage,
         getOrCreateTeam(m.team1),
         getOrCreateTeam(m.team2),
-        m.estimatedDuration,
-      ),
+        m.estimatedDuration
+      )
   );
 
   const stages = new Map<number, Match[]>();

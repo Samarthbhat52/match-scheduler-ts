@@ -35,7 +35,7 @@ export interface Player {
 export interface Team {
   id: number;
   player1: Player;
-  player2: Player;
+  player2?: Player;
 }
 
 export interface Court {
@@ -60,7 +60,7 @@ export class Match {
     public team2: Team | null,
     public estimatedDuration: number,
     public scheduledStartTime: Date | null = null,
-    public assignedCourtId: Court | null = null,
+    public assignedCourtId: Court | null = null
   ) {
     this.priority = -(this.estimatedDuration / 1000);
   }
@@ -70,11 +70,18 @@ export class Match {
       return [];
     }
 
-    return [
-      this.team1.player1,
-      this.team1.player2,
-      this.team2.player1,
-      this.team2.player2,
-    ];
+    const players: Player[] = [this.team1.player1];
+
+    if (this.team1.player2) {
+      players.push(this.team1.player2);
+    }
+
+    players.push(this.team2.player1);
+
+    if (this.team2.player2) {
+      players.push(this.team2.player2);
+    }
+
+    return players;
   }
 }

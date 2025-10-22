@@ -20,14 +20,14 @@ const players: PlayerDTO[] = [
   { id: 16, name: "Paul" },
 ];
 
-// --- TEAMS (no overlap, 8 total) ---
+// --- TEAMS (no overlap, 8 total, some with single players) ---
 const teams: TeamDTO[] = [
   { id: 101, player1: players[0], player2: players[1] }, // Alice + Bob
   { id: 102, player1: players[2], player2: players[3] }, // Charlie + David
-  { id: 103, player1: players[4], player2: players[5] }, // Eve + Frank
+  { id: 103, player1: players[4] }, // Eve (single player)
   { id: 104, player1: players[6], player2: players[7] }, // Grace + Hank
   { id: 201, player1: players[8], player2: players[9] }, // Ivy + Jack
-  { id: 202, player1: players[10], player2: players[11] }, // Kate + Liam
+  { id: 202, player1: players[10] }, // Kate (single player)
   { id: 203, player1: players[12], player2: players[13] }, // Mona + Noah
   { id: 204, player1: players[14], player2: players[15] }, // Olivia + Paul
 ];

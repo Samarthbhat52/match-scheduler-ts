@@ -4,7 +4,7 @@ import { Match } from "../core/models";
 export function printScheduleSummary(
   matches: Match[],
   courts: Court[],
-  tracks: Track[],
+  tracks: Track[]
 ): void {
   console.log("\n" + "=".repeat(80));
   console.log(" ".repeat(28) + "TOURNAMENT SCHEDULE SUMMARY");
@@ -44,11 +44,15 @@ export function printScheduleSummary(
 
       let teamsStr = "TBD vs TBD";
       if (match.team1 && match.team2) {
-        const p1 = match.team1.player1.name;
-        const p2 = match.team1.player2.name;
-        const p3 = match.team2.player1.name;
-        const p4 = match.team2.player2.name;
-        teamsStr = `${p1}/${p2} vs ${p3}/${p4}`;
+        const team1Str = match.team1.player2
+          ? `${match.team1.player1.name}/${match.team1.player2.name}`
+          : match.team1.player1.name;
+
+        const team2Str = match.team2.player2
+          ? `${match.team2.player1.name}/${match.team2.player2.name}`
+          : match.team2.player1.name;
+
+        teamsStr = `${team1Str} vs ${team2Str}`;
       }
 
       let dateStr = "UNSCHEDULED";
@@ -67,17 +71,17 @@ export function printScheduleSummary(
         };
         timeStr = `${start.toLocaleTimeString(
           "en-US",
-          timeOpts,
+          timeOpts
         )} - ${end.toLocaleTimeString("en-US", timeOpts)}`;
         courtStr = courtMap.get(match.assignedCourtId.id) ?? "N/A";
       }
 
       console.log(
         `${String(match.id).padEnd(4)} | ${trackName} | ${teamsStr.padEnd(
-          37,
+          37
         )} | ${dateStr.padEnd(12)} | ${timeStr.padEnd(20)} | ${courtStr.padEnd(
-          12,
-        )}`,
+          12
+        )}`
       );
     }
 
